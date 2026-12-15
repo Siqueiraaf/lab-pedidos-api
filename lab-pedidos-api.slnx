@@ -1,1 +1,5 @@
-<Solution />
+<Solution>
+  <Folder Name="/Docs/">
+    <File Path="modelo-dominio.md" />
+  </Folder>
+</Solution>
