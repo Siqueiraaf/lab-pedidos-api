@@ -1,7 +1,5 @@
 ﻿using LabPedidos.Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using static LabPedidos.Domain.Exceptions.GlobalException;
 
 namespace LabPedidos.Domain.Entidades;
 
@@ -21,7 +19,7 @@ public class Pedido
     public Pedido(Guid dentistaId, DateTime dataEntrada, DateTime prazoEntrega, string? observacoes = null)
     {
         if (prazoEntrega < dataEntrada)
-            throw new ArgumentException("Prazo de entrega não pode ser anterior à data de entrada.", nameof(prazoEntrega));
+            throw new ValidacaoException("Prazo de entrega não pode ser anterior à data de entrada.");
 
         DentistaId = dentistaId;
         DataEntrada = dataEntrada;

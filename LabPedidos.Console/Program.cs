@@ -1,11 +1,12 @@
 ﻿using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Enums;
+using System.Diagnostics;
 using static LabPedidos.Domain.Exceptions.GlobalException;
 
 var ana = new Dentista("Dra. Ana", "21999990001", "ana@clinica.com", "RJ-12345");
 var bruno = new Dentista("Dr. Bruno", "21999990002", "bruno@clinica.com");
 
-Pedido NovoPedido(Dentista dentista, int prazoEmDias, params ItemPedido[] itens)
+static Pedido NovoPedido(Dentista dentista, int prazoEmDias, params ItemPedido[] itens)
 {
     var pedido = new Pedido(dentista.Id, DateTime.Today, DateTime.Today.AddDays(prazoEmDias));
     
@@ -66,3 +67,33 @@ catch (DomainException ex)
 {
     Console.WriteLine($"Pedido recusado como esperado: {ex.Message}");
 }
+
+async Task<string> GerarResumoAsync(Dentista dentista, List<Pedido> pedidos)
+{
+    await Task.Delay(500);
+
+    var total = pedidos
+        .Where(p => p.DentistaId == dentista.Id)
+        .Sum(p => p.ValorTotal);
+
+    return $"{dentista.Nome}: {total:C}";
+}
+
+// Jeito sequencial: espera um, depois o outro
+var cronometro = Stopwatch.StartNew();
+Console.WriteLine(await GerarResumoAsync(ana, pedidos));
+Console.WriteLine(await GerarResumoAsync(bruno, pedidos));
+cronometro.Stop();
+Console.WriteLine($"Sequencial: {cronometro.ElapsedMilliseconds} ms");
+
+// Jeito paralelo: dispara os dois e espera juntos
+cronometro.Restart();
+var resumos = await Task.WhenAll(GerarResumoAsync(ana, pedidos), GerarResumoAsync(bruno, pedidos));
+cronometro.Stop();
+
+foreach (var resumo in resumos)
+{
+    Console.WriteLine(resumo);
+}
+
+Console.WriteLine($"Paralelo: {cronometro.ElapsedMilliseconds} ms");
