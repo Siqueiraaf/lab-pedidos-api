@@ -15,4 +15,4 @@ minha experiência em desenvolvimento backend com C# e ASP.NET Core.
 - Docker
 
 ## Status
-1: modelo de domínio e fundamentos de C#.
+Sem 1: entidades, LINQ, async/await e repositório em memória.
