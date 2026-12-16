@@ -4,7 +4,7 @@ API para controle de pedidos de um laboratório de prótese dentária:
 cadastro de dentistas/clientes, pedidos, itens, status e prazos.
 
 ## Por que este projeto?
-Vou junta minha experiência anterior em laboratório de prótese dentária com
+Vou juntar minha experiência anterior em laboratório de prótese dentária com
 minha experiência em desenvolvimento backend com C# e ASP.NET Core.
 
 ## Stack planejada
