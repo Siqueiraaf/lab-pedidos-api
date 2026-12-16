@@ -1,24 +1,26 @@
-﻿namespace LabPedidos.Domain.Entidades;
+﻿using LabPedidos.Domain.Enums;
+using static LabPedidos.Domain.Exceptions.GlobalException;
+
+namespace LabPedidos.Domain.Entidades;
 
 public class ItemPedido
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string TipoTrabalho { get; private set; }
+    public TipoTrabalho TipoTrabalho { get; private set; }
     public int Quantidade { get; private set; }
     public decimal ValorUnitario { get; private set; }
 
     public decimal ValorTotal => Quantidade * ValorUnitario;
 
-    public ItemPedido(string tipoTrabalho, int quantidade, decimal valorUnitario)
+    public ItemPedido(TipoTrabalho tipoTrabalho, int quantidade)
     {
         if (quantidade <= 0)
-            throw new ArgumentException("Quantidade deve ser maior que zero.", nameof(quantidade));
-
-        if (valorUnitario < 0)
-            throw new ArgumentException("Valor não pode ser negativo.", nameof(valorUnitario));
+        { 
+            throw new ValidacaoException("Quantidade deve ser maior que zero.");
+        }
 
         TipoTrabalho = tipoTrabalho;
         Quantidade = quantidade;
-        ValorUnitario = valorUnitario;
+        ValorUnitario = tipoTrabalho.PrecoBase();
     }
 }
