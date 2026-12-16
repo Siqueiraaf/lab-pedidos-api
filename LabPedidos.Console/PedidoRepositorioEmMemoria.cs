@@ -1,0 +1,25 @@
+﻿using LabPedidos.Domain.Entidades;
+using LabPedidos.Domain.Repositories;
+
+namespace LabPedidos.Console;
+
+public class PedidoRepositorioEmMemoria : IPedidoRepositorio
+{
+    private readonly List<Pedido> _pedidos = new();
+
+    public Task AdicionarAsync(Pedido pedido)
+    {
+        _pedidos.Add(pedido);
+        return Task.CompletedTask;
+    }
+
+    public Task<Pedido?> BuscarPorIdAsync(Guid id)
+    {
+        return Task.FromResult(_pedidos.FirstOrDefault(pedido => pedido.Id == id));
+    }
+
+    public Task<IReadOnlyList<Pedido>> ListarAsync()
+    {
+        return Task.FromResult<IReadOnlyList<Pedido>>(_pedidos.AsReadOnly());
+    }
+}

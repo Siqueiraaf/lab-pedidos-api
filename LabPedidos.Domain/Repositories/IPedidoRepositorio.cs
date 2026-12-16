@@ -1,0 +1,10 @@
+﻿using LabPedidos.Domain.Entidades;
+
+namespace LabPedidos.Domain.Repositories;
+
+public interface IPedidoRepositorio
+{
+    Task AdicionarAsync(Pedido pedido);
+    Task<IReadOnlyList<Pedido>> ListarAsync();
+    Task<Pedido?> BuscarPorIdAsync(Guid id);
+}

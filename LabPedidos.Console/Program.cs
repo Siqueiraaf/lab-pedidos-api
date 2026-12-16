@@ -1,5 +1,7 @@
-﻿using LabPedidos.Domain.Entidades;
+﻿using LabPedidos.Console;
+using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Enums;
+using LabPedidos.Domain.Repositories;
 using System.Diagnostics;
 using static LabPedidos.Domain.Exceptions.GlobalException;
 
@@ -97,3 +99,18 @@ foreach (var resumo in resumos)
 }
 
 Console.WriteLine($"Paralelo: {cronometro.ElapsedMilliseconds} ms");
+
+// A partir daqui, o programa só conhece a interface
+IPedidoRepositorio repositorio = new PedidoRepositorioEmMemoria();
+
+foreach (var pedido in pedidos)
+    await repositorio.AdicionarAsync(pedido);
+
+var todos = await repositorio.ListarAsync();
+Console.WriteLine($"Pedidos no repositório: {todos.Count}");
+
+var encontrado = await repositorio.BuscarPorIdAsync(todos[0].Id);
+Console.WriteLine(encontrado is null ? "Pedido não encontrado." : $"Encontrado: {encontrado.Status}, {encontrado.ValorTotal:C}");
+
+var inexistente = await repositorio.BuscarPorIdAsync(Guid.NewGuid());
+Console.WriteLine(inexistente?.Status.ToString() ?? "Busca sem resultado, tratada sem exceção.");
