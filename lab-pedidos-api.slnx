@@ -2,5 +2,6 @@
   <Folder Name="/Docs/">
     <File Path="modelo-dominio.md" />
   </Folder>
+  <Project Path="LabPedidos.Console/LabPedidos.Console.csproj" Id="71bcaabd-6208-4de4-9600-6898a2e74ca9" />
   <Project Path="LabPedidos.Domain/LabPedidos.Domain.csproj" />
 </Solution>
