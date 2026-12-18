@@ -1,7 +1,7 @@
 ﻿using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Repositories;
 
-namespace LabPedidos.Console;
+namespace LabPedidos.Api;
 
 public class PedidoRepositorioEmMemoria : IPedidoRepositorio
 {
