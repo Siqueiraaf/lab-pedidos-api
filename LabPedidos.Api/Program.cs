@@ -2,6 +2,9 @@
 using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
 using LabPedidos.Api;
+using LabPedidos.Domain.Exceptions;
+using Microsoft.AspNetCore.Http;
+using static LabPedidos.Domain.Exceptions.GlobalException;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,15 +27,74 @@ app.MapGet("/pedidos", async (IPedidoRepositorio repositorio) =>
 {
     var pedidos = await repositorio.ListarAsync();
 
-    return pedidos.Select(p => new
+    return pedidos.Select(pedido => new
     {
-        p.Id,
-        p.DentistaId,
-        Status = p.Status.ToString(),
-        p.DataEntrada,
-        p.PrazoEntrega,
-        p.ValorTotal
+        pedido.Id,
+        pedido.DentistaId,
+        Status = pedido.Status.ToString(),
+        pedido.DataEntrada,
+        pedido.PrazoEntrega,
+        pedido.ValorTotal
     });
 });
 
+app.MapGet("/pedidos/{id:guid}", async (Guid id, IPedidoRepositorio repositorio) =>
+{
+    var pedido = await repositorio.BuscarPorIdAsync(id);
+
+    return pedido is null ? Results.NotFound(new { erro = "Pedido não encontrado." }) : Results.Ok(new
+    {
+        pedido.Id,
+        pedido.DentistaId,
+        Status = pedido.Status.ToString(),
+        pedido.DataEntrada,
+        pedido.PrazoEntrega,
+        pedido.ValorTotal
+    });
+});
+
+app.MapPost("/pedidos", async (CriarPedidoRequest request, IPedidoRepositorio repositorio) =>
+{
+    try
+    {
+        var pedido = new Pedido(
+            request.DentistaId,
+            DateTime.Today,
+            request.PrazoEntrega,
+            request.Observacoes);
+
+        foreach (var item in request.Itens)
+        {
+            if (!Enum.TryParse<TipoTrabalho>(item.TipoTrabalho, ignoreCase: true, out var tipoTrabalho))
+                return Results.BadRequest(new { erro = $"Tipo de trabalho inválido: {item.TipoTrabalho}" });
+
+            pedido.AdicionarItem(new ItemPedido(tipoTrabalho, item.Quantidade));
+        }
+
+        await repositorio.AdicionarAsync(pedido);
+
+        return Results.Created($"/pedidos/{pedido.Id}", new
+        {
+            pedido.Id,
+            pedido.DentistaId,
+            Status = pedido.Status.ToString(),
+            pedido.DataEntrada,
+            pedido.PrazoEntrega,
+            pedido.ValorTotal
+        });
+    }
+    catch (DomainException ex)
+    {
+        return Results.BadRequest(new { erro = ex.Message });
+    }
+});
+
 app.Run();
+
+public record CriarPedidoRequest(
+    Guid DentistaId,
+    DateTime PrazoEntrega,
+    string? Observacoes,
+    List<ItemPedidoRequest> Itens);
+
+public record ItemPedidoRequest(string TipoTrabalho, int Quantidade);
