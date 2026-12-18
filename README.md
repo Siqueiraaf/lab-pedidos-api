@@ -15,4 +15,5 @@ minha experiência em desenvolvimento backend com C# e ASP.NET Core.
 - Docker
 
 ## Status
-Sem 1: entidades, LINQ, async/await e repositório em memória.
+Dia 1: entidades, LINQ, async/await e repositório em memória.
+Dia 2: API com GET, GET por id e POST /pedidos
