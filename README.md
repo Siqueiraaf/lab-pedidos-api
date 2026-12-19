@@ -38,7 +38,7 @@ Exemplo de criação:
       ]
     }
 
-Resposta: 201 com `status: "Recebido"` e `valorTotal: 760`.
+Resposta: 201 com `status: "Recebido"` e `valorTotal: ***`.
 Erro de validação ou de regra de negócio: 400 com `{ "erro": "..." }`.
 Pedido inexistente: 404 com `{ "erro": "Pedido não encontrado." }`.
 
