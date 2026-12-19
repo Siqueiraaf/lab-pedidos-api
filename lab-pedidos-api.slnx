@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/Docs/">
-    <File Path="modelo-dominio.md" />
+    <File Path="doc.md" />
   </Folder>
   <Project Path="LabPedidos.Api/LabPedidos.Api.csproj" Id="17a25432-aa8c-4b45-9f85-ac104b8c1d0d" />
   <Project Path="LabPedidos.Console/LabPedidos.Console.csproj" Id="71bcaabd-6208-4de4-9600-6898a2e74ca9" />
