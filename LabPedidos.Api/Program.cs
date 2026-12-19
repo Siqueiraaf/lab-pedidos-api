@@ -2,8 +2,6 @@
 using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
 using LabPedidos.Api;
-using LabPedidos.Domain.Exceptions;
-using Microsoft.AspNetCore.Http;
 using static LabPedidos.Domain.Exceptions.GlobalException;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,7 +19,14 @@ builder.Services.AddSingleton<IPedidoRepositorio>(_ =>
     return repositorio;
 });
 
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 app.MapGet("/pedidos", async (IPedidoRepositorio repositorio) =>
 {
