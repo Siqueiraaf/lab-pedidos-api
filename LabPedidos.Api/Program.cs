@@ -1,10 +1,15 @@
-﻿using LabPedidos.Domain.Entidades;
+﻿using LabPedidos.Api.Dados;
+using LabPedidos.Api.Repositories;
+using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
-using LabPedidos.Api;
+using Microsoft.EntityFrameworkCore;
 using static LabPedidos.Domain.Exceptions.GlobalException;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<LabPedidosDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LabPedidos")));
 
 builder.Services.AddSingleton<IPedidoRepositorio>(_ =>
 {

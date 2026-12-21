@@ -1,4 +1,4 @@
-﻿using LabPedidos.Console;
+﻿using LabPedidos.Api.Repositories;
 using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
