@@ -1,7 +1,7 @@
 ﻿using LabPedidos.Domain.Entidades;
 using LabPedidos.Domain.Repositories;
 
-namespace LabPedidos.Api;
+namespace LabPedidos.Api.Repositories;
 
 public class PedidoRepositorioEmMemoria : IPedidoRepositorio
 {
@@ -15,11 +15,15 @@ public class PedidoRepositorioEmMemoria : IPedidoRepositorio
 
     public Task<Pedido?> BuscarPorIdAsync(Guid id)
     {
-        return Task.FromResult(_pedidos.FirstOrDefault(pedido => pedido.Id == id));
+        return Task.FromResult(
+            _pedidos.FirstOrDefault(pedido => pedido.Id == id)
+        );
     }
 
     public Task<IReadOnlyList<Pedido>> ListarAsync()
     {
-        return Task.FromResult<IReadOnlyList<Pedido>>(_pedidos.AsReadOnly());
+        return Task.FromResult<IReadOnlyList<Pedido>>(
+            _pedidos.AsReadOnly()
+        );
     }
 }
