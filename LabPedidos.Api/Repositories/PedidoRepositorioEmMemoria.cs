@@ -13,6 +13,11 @@ public class PedidoRepositorioEmMemoria : IPedidoRepositorio
         return Task.CompletedTask;
     }
 
+    public Task AtualizarAsync(Pedido pedido)
+    {
+        return Task.CompletedTask;
+    }
+
     public Task<Pedido?> BuscarPorIdAsync(Guid id)
     {
         return Task.FromResult(

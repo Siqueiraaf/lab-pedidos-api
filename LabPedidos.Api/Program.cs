@@ -9,20 +9,10 @@ using static LabPedidos.Domain.Exceptions.GlobalException;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<LabPedidosDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("LabPedidos")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LabPedidos"))
+    .LogTo(Console.WriteLine, LogLevel.Information));
 
-builder.Services.AddSingleton<IPedidoRepositorio>(_ =>
-{
-    var repositorio = new PedidoRepositorioEmMemoria();
-
-    var ana = new Dentista("Dra. Ana", "12345", null);
-    var pedido = new Pedido(ana.Id, DateTime.Today, DateTime.Today.AddDays(5), null);
-    pedido.AdicionarItem(new ItemPedido(TipoTrabalho.CoroaZirconia, 2));
-    pedido.AdicionarItem(new ItemPedido(TipoTrabalho.ProvaCera, 1));
-
-    repositorio.AdicionarAsync(pedido).GetAwaiter().GetResult();
-    return repositorio;
-});
+builder.Services.AddScoped<IPedidoRepositorio, PedidoRepositorioEf>();
 
 builder.Services.AddOpenApi();
 
@@ -38,6 +28,37 @@ app.MapGet("/pedidos", async (IPedidoRepositorio repositorio) =>
     var pedidos = await repositorio.ListarAsync();
 
     return pedidos.Select(pedido => new
+    {
+        pedido.Id,
+        pedido.DentistaId,
+        Status = pedido.Status.ToString(),
+        pedido.DataEntrada,
+        pedido.PrazoEntrega,
+        pedido.ValorTotal
+    });
+});
+
+app.MapPatch("/pedidos/{id:guid}/status", async (Guid id, AlterarStatusRequest request, IPedidoRepositorio repositorio) =>
+{
+    var pedido = await repositorio.BuscarPorIdAsync(id);
+
+    if (pedido is null)
+        return Results.NotFound(new { erro = "Pedido não encontrado." });
+
+    if (!Enum.TryParse<StatusPedido>(request.Status, ignoreCase: true, out var novoStatus))
+        return Results.BadRequest(new { erro = $"Status inválido: {request.Status}" });
+
+    try
+    {
+        pedido.AlterarStatus(novoStatus);
+        await repositorio.AtualizarAsync(pedido);
+    }
+    catch (DomainException ex)
+    {
+        return Results.BadRequest(new { erro = ex.Message });
+    }
+
+    return Results.Ok(new
     {
         pedido.Id,
         pedido.DentistaId,
@@ -108,3 +129,5 @@ public record CriarPedidoRequest(
     List<ItemPedidoRequest> Itens);
 
 public record ItemPedidoRequest(string TipoTrabalho, int Quantidade);
+
+public record AlterarStatusRequest(string Status);
