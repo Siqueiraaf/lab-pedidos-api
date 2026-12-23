@@ -1,5 +1,6 @@
 ﻿using LabPedidos.Api.Dados;
 using LabPedidos.Domain.Entidades;
+using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,5 +34,15 @@ public class PedidoRepositorioEf(LabPedidosDbContext context) : IPedidoRepositor
     public async Task AtualizarAsync(Pedido pedido)
     {
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<IReadOnlyList<Pedido>> ListarPorStatusAsync(StatusPedido status)
+    {
+        return await _context.Pedidos
+            .AsNoTracking()
+            .Include(pedido => pedido.Itens)
+            .Where(pedido => pedido.Status == status)
+            .OrderBy(pedido => pedido.PrazoEntrega)
+            .ToListAsync();
     }
 }

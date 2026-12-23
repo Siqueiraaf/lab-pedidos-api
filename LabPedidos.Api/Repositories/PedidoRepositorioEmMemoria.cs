@@ -1,4 +1,5 @@
 ﻿using LabPedidos.Domain.Entidades;
+using LabPedidos.Domain.Enums;
 using LabPedidos.Domain.Repositories;
 
 namespace LabPedidos.Api.Repositories;
@@ -30,5 +31,14 @@ public class PedidoRepositorioEmMemoria : IPedidoRepositorio
         return Task.FromResult<IReadOnlyList<Pedido>>(
             _pedidos.AsReadOnly()
         );
+    }
+    public Task<IReadOnlyList<Pedido>> ListarPorStatusAsync(StatusPedido status)
+    {
+        IReadOnlyList<Pedido> filtrados = _pedidos
+            .Where(pedido => pedido.Status == status)
+            .OrderBy(pedido => pedido.PrazoEntrega)
+            .ToList();
+
+        return Task.FromResult(filtrados);
     }
 }
