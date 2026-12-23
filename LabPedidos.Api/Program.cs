@@ -23,20 +23,23 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.MapGet("/pedidos", async (IPedidoRepositorio repositorio) =>
+app.MapGet("/pedidos", async (string? status, IPedidoRepositorio repositorio) =>
 {
-    var pedidos = await repositorio.ListarAsync();
-
-    return pedidos.Select(pedido => new
+    if (string.IsNullOrWhiteSpace(status))
     {
-        pedido.Id,
-        pedido.DentistaId,
-        Status = pedido.Status.ToString(),
-        pedido.DataEntrada,
-        pedido.PrazoEntrega,
-        pedido.ValorTotal
-    });
+        var todos = await repositorio.ListarAsync();
+        return Results.Ok(todos);
+    }
+
+    if (!Enum.TryParse<StatusPedido>(status, ignoreCase: true, out var statusPedido))
+    {
+        return Results.BadRequest(new { erro = $"Status inválido: {status}" });
+    }
+
+    var filtrados = await repositorio.ListarPorStatusAsync(statusPedido);
+    return Results.Ok(filtrados);
 });
+
 
 app.MapPatch("/pedidos/{id:guid}/status", async (Guid id, AlterarStatusRequest request, IPedidoRepositorio repositorio) =>
 {
