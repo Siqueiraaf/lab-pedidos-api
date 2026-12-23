@@ -7,4 +7,5 @@ public interface IPedidoRepositorio
     Task AdicionarAsync(Pedido pedido);
     Task<IReadOnlyList<Pedido>> ListarAsync();
     Task<Pedido?> BuscarPorIdAsync(Guid id);
+    Task AtualizarAsync(Pedido pedido);
 }
